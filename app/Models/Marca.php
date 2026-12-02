@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 
 class Marca extends Model
 {
+    // Definir los atributos que se pueden asignar masivamente
     protected $fillable = [
         'nombre',
         'descripcion',

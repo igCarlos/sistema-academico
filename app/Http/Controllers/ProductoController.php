@@ -12,6 +12,7 @@ class ProductoController extends Controller
 {
     public function index()
     {
+        // Obtener todos los productos con sus relaciones de categoría y marca, ordenados por fecha de creación descendente
         $productos = Producto::with(['categoria', 'marca'])->latest()->get();
 
         return view('productos.index', compact('productos'));
