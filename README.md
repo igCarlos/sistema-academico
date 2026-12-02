@@ -36,8 +36,10 @@
 - 📊 **Panel principal (dashboard)** con bienvenida al usuario conectado y accesos rápidos a los módulos.
 - 🗂️ **Gestión de Categorías**: CRUD completo (listar, crear, ver, editar y eliminar).
 - 🏷️ **Gestión de Marcas**: CRUD completo (listar, crear, ver, editar y eliminar).
+- 📦 **Gestión de Productos**: CRUD completo con código único, precio, stock y relación con categorías y marcas.
+- 👥 **Gestión de Clientes**: CRUD completo con cédula / DNI y correo únicos, teléfono y dirección.
 - ✅ **Validación de formularios** en el servidor y mensajes de confirmación (flash messages).
-- 🚧 **Módulos en construcción** (Productos, Inventario, Clientes, Ventas y Reportes) con una vista "Próximamente".
+- 🚧 **Módulos en construcción** (Inventario, Ventas y Reportes) con una vista "Próximamente".
 - 🎨 **Interfaz administrativa** basada en AdminLTE 4, Bootstrap 5 y Bootstrap Icons.
 - 🛡️ **Rutas protegidas**: todos los módulos requieren una sesión iniciada.
 
@@ -138,9 +140,9 @@ Abre `http://localhost:8000`. La raíz redirige al inicio de sesión. Puedes cre
 | Dashboard | ✅ Disponible | Resumen general y accesos rápidos |
 | Categorías | ✅ Disponible | CRUD de categorías de productos |
 | Marcas | ✅ Disponible | CRUD de marcas de productos |
-| Productos | 🚧 Próximamente | Catálogo de productos |
+| Productos | ✅ Disponible | Catálogo de productos con categoría, marca, precio y stock |
+| Clientes | ✅ Disponible | Registro de clientes identificados por cédula / DNI |
 | Inventario | 🚧 Próximamente | Control de existencias |
-| Clientes | 🚧 Próximamente | Registro de clientes |
 | Ventas | 🚧 Próximamente | Registro de ventas |
 | Reportes | 🚧 Próximamente | Reportes y estadísticas |
 
@@ -161,7 +163,9 @@ Todas las rutas, excepto las de autenticación, están protegidas con el middlew
 | PUT/PATCH | `/categorias/{categoria}` | `categorias.update` | Actualizar |
 | DELETE | `/categorias/{categoria}` | `categorias.destroy` | Eliminar |
 | — | `/marcas/...` | `marcas.*` | Mismo esquema de recursos que categorías |
-| GET | `/productos`, `/inventario`, `/clientes`, `/ventas`, `/reportes` | (mismo nombre) | Vista "Próximamente" |
+| — | `/productos/...` | `productos.*` | Mismo esquema de recursos que categorías |
+| — | `/clientes/...` | `clientes.*` | Mismo esquema de recursos que categorías |
+| GET | `/inventario`, `/ventas`, `/reportes` | (mismo nombre) | Vista "Próximamente" |
 
 Para ver la lista completa:
 
@@ -183,6 +187,47 @@ Ambas tablas tienen la misma estructura:
 | `activo` | boolean | Obligatorio, por defecto `true` |
 | `created_at` / `updated_at` | timestamp | Automáticos |
 
+### `productos`
+
+| Campo | Tipo | Reglas |
+|-------|------|--------|
+| `id` | bigint (PK) | Autoincremental |
+| `codigo` | varchar(50) | Obligatorio, **único** |
+| `nombre` | varchar(150) | Obligatorio |
+| `descripcion` | text | Opcional, máximo 1000 caracteres |
+| `precio` | decimal(10,2) | Obligatorio, mayor o igual a 0 (por defecto `0`) |
+| `stock` | int unsigned | Obligatorio, entero mayor o igual a 0 (por defecto `0`) |
+| `categoria_id` | bigint (FK → `categorias.id`) | Obligatorio; no se puede eliminar una categoría con productos |
+| `marca_id` | bigint (FK → `marcas.id`) | Obligatorio; no se puede eliminar una marca con productos |
+| `activo` | boolean | Obligatorio, por defecto `true` |
+| `created_at` / `updated_at` | timestamp | Automáticos |
+
+Relaciones del modelo `Producto`: `categoria()` y `marca()` (`belongsTo`). En el formulario de alta solo se ofrecen categorías y marcas activas.
+
+### `clientes`
+
+| Campo | Tipo | Reglas |
+|-------|------|--------|
+| `id` | bigint (PK) | Autoincremental |
+| `documento` | varchar(20) | **Cédula / DNI**: obligatorio, **único**, solo números de 8 a 10 dígitos |
+| `nombre` | varchar(100) | Obligatorio |
+| `apellido` | varchar(100) | Obligatorio |
+| `email` | varchar(150) | Opcional, formato de correo válido, **único** |
+| `telefono` | varchar(20) | Opcional |
+| `direccion` | varchar(255) | Opcional |
+| `activo` | boolean | Obligatorio, por defecto `true` |
+| `created_at` / `updated_at` | timestamp | Automáticos |
+
+La cédula / DNI se guarda como texto para conservar los ceros a la izquierda. El modelo `Cliente` expone el atributo `nombre_completo` (nombre + apellido).
+
+### Diagrama de relaciones
+
+```
+categorias 1 ──── N productos N ──── 1 marcas
+
+clientes   (independiente, se relacionará con ventas)
+```
+
 ### `users`
 
 Tabla estándar de Laravel, ampliada con columnas para autenticación en dos pasos y una tabla `passkeys` para WebAuthn. También se incluyen las tablas de sistema `cache`, `jobs` y `sessions`.
@@ -195,10 +240,14 @@ sistema-academico/
 │   ├── Actions/Fortify/          # Registro, actualización de perfil y contraseñas
 │   ├── Http/Controllers/
 │   │   ├── CategoriaController.php
-│   │   └── MarcaController.php
+│   │   ├── ClienteController.php
+│   │   ├── MarcaController.php
+│   │   └── ProductoController.php
 │   ├── Models/
 │   │   ├── Categoria.php
+│   │   ├── Cliente.php
 │   │   ├── Marca.php
+│   │   ├── Producto.php
 │   │   └── User.php
 │   └── Providers/
 │       └── FortifyServiceProvider.php   # Vistas de login/registro y limitadores
@@ -206,7 +255,7 @@ sistema-academico/
 │   ├── adminlte.php              # Menú, logo y apariencia del panel
 │   └── fortify.php               # Funcionalidades de autenticación
 ├── database/
-│   ├── migrations/               # Usuarios, 2FA, passkeys, categorías, marcas
+│   ├── migrations/               # Usuarios, 2FA, passkeys, categorías, marcas, productos, clientes
 │   └── seeders/
 ├── resources/
 │   ├── css/adminlte.css
@@ -214,7 +263,9 @@ sistema-academico/
 │   └── views/
 │       ├── auth/                 # login, register
 │       ├── categorias/           # index, create, edit, show
+│       ├── clientes/             # index, create, edit, show
 │       ├── marcas/               # index, create, edit, show
+│       ├── productos/            # index, create, edit, show
 │       ├── modulos/proximamente.blade.php
 │       └── dashboard.blade.php
 ├── routes/web.php
@@ -251,9 +302,9 @@ php artisan test
 - [x] Panel de administración con AdminLTE
 - [x] CRUD de Categorías
 - [x] CRUD de Marcas
-- [ ] Módulo de Productos (relacionado con categorías y marcas)
+- [x] Módulo de Productos (relacionado con categorías y marcas)
+- [x] Gestión de Clientes
 - [ ] Control de Inventario
-- [ ] Gestión de Clientes
 - [ ] Registro de Ventas
 - [ ] Reportes y gráficos (Chart.js)
 - [ ] Roles y permisos de usuario

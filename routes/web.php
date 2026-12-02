@@ -1,7 +1,9 @@
 <?php
 
 use App\Http\Controllers\CategoriaController;
+use App\Http\Controllers\ClienteController;
 use App\Http\Controllers\MarcaController;
+use App\Http\Controllers\ProductoController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
@@ -15,9 +17,7 @@ Route::middleware(['auth'])->group(function () {
 
   // Módulos en construcción (muestran "Próximamente")
   $modulos = [
-    'productos'  => ['titulo' => 'Productos', 'icono' => 'bi bi-box-seam'],
     'inventario' => ['titulo' => 'Inventario', 'icono' => 'bi bi-boxes'],
-    'clientes'   => ['titulo' => 'Clientes', 'icono' => 'bi bi-people'],
     'ventas'     => ['titulo' => 'Ventas', 'icono' => 'bi bi-cart3'],
     'reportes'   => ['titulo' => 'Reportes', 'icono' => 'bi bi-bar-chart-line'],
   ];
@@ -30,4 +30,8 @@ Route::middleware(['auth'])->group(function () {
   Route::resource('categorias', CategoriaController::class);
 
   Route::resource('marcas', MarcaController::class);
+
+  Route::resource('productos', ProductoController::class);
+
+  Route::resource('clientes', ClienteController::class);
 });

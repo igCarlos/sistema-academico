@@ -246,11 +246,11 @@ return [
         ['header' => 'GESTIÓN COMERCIAL'],
         ['text' => 'Categorías', 'route' => 'categorias.index', 'icon' => 'bi bi-tags'],
         ['text' => 'Marcas', 'route' => 'marcas.index', 'icon' => 'bi bi-award'],
-        ['text' => 'Productos', 'route' => 'productos', 'icon' => 'bi bi-box-seam'],
+        ['text' => 'Productos', 'route' => 'productos.index', 'icon' => 'bi bi-box-seam'],
         ['text' => 'Inventario', 'route' => 'inventario', 'icon' => 'bi bi-boxes'],
 
         ['header' => 'OPERACIONES'],
-        ['text' => 'Clientes', 'route' => 'clientes', 'icon' => 'bi bi-people'],
+        ['text' => 'Clientes', 'route' => 'clientes.index', 'icon' => 'bi bi-people'],
         ['text' => 'Ventas', 'route' => 'ventas', 'icon' => 'bi bi-cart3'],
 
         ['header' => 'INFORMES'],
