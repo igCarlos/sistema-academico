@@ -24,6 +24,7 @@
       <div class="info-box">
         <span class="info-box-icon text-bg-primary shadow-sm"><i class="bi bi-box-seam"></i></span>
         <div class="info-box-content">
+            <span class="info-box-text">{{ \App\Models\Producto::count() }}</span>
           <span class="info-box-number">Productos</span>
         </div>
       </div>
@@ -33,6 +34,7 @@
       <div class="info-box">
         <span class="info-box-icon text-bg-danger shadow-sm"><i class="bi bi-tags"></i></span>
         <div class="info-box-content">
+            <span class="info-box-text">{{ \App\Models\Categoria::count() }}</span>
           <span class="info-box-number">Categorías</span>
         </div>
       </div>
