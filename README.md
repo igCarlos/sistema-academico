@@ -1,58 +1,264 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# MarketPro — Sistema de Gestión Comercial
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+![PHP](https://img.shields.io/badge/PHP-8.3%2B-777BB4?logo=php&logoColor=white)
+![Laravel](https://img.shields.io/badge/Laravel-13-FF2D20?logo=laravel&logoColor=white)
+![AdminLTE](https://img.shields.io/badge/AdminLTE-4-3C8DBC)
+![Bootstrap](https://img.shields.io/badge/Bootstrap-5.3-7952B3?logo=bootstrap&logoColor=white)
+![Vite](https://img.shields.io/badge/Vite-8-646CFF?logo=vite&logoColor=white)
+![License](https://img.shields.io/badge/licencia-MIT-green)
 
-## About Laravel
+**MarketPro** es una aplicación web para la gestión comercial de productos, inventario y ventas. Está construida con **Laravel 13**, usa **Laravel Fortify** para la autenticación y **AdminLTE 4** para el panel de administración.
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+---
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+## Tabla de contenidos
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+- [Características](#características)
+- [Stack tecnológico](#stack-tecnológico)
+- [Requisitos](#requisitos)
+- [Instalación](#instalación)
+- [Configuración de la base de datos](#configuración-de-la-base-de-datos)
+- [Ejecución en desarrollo](#ejecución-en-desarrollo)
+- [Módulos del sistema](#módulos-del-sistema)
+- [Rutas principales](#rutas-principales)
+- [Modelo de datos](#modelo-de-datos)
+- [Estructura del proyecto](#estructura-del-proyecto)
+- [Autenticación y seguridad](#autenticación-y-seguridad)
+- [Pruebas y calidad de código](#pruebas-y-calidad-de-código)
+- [Hoja de ruta](#hoja-de-ruta)
+- [Licencia](#licencia)
 
-## Learning Laravel
+---
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+## Características
 
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+- 🔐 **Autenticación completa** con Laravel Fortify: inicio de sesión, registro, recuperación de contraseña, autenticación en dos pasos (2FA) y passkeys (WebAuthn).
+- 📊 **Panel principal (dashboard)** con bienvenida al usuario conectado y accesos rápidos a los módulos.
+- 🗂️ **Gestión de Categorías**: CRUD completo (listar, crear, ver, editar y eliminar).
+- 🏷️ **Gestión de Marcas**: CRUD completo (listar, crear, ver, editar y eliminar).
+- ✅ **Validación de formularios** en el servidor y mensajes de confirmación (flash messages).
+- 🚧 **Módulos en construcción** (Productos, Inventario, Clientes, Ventas y Reportes) con una vista "Próximamente".
+- 🎨 **Interfaz administrativa** basada en AdminLTE 4, Bootstrap 5 y Bootstrap Icons.
+- 🛡️ **Rutas protegidas**: todos los módulos requieren una sesión iniciada.
 
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
+## Stack tecnológico
 
-## Agentic Development
+| Capa | Tecnología |
+|------|------------|
+| Lenguaje | PHP 8.3+ |
+| Framework | Laravel 13 |
+| Autenticación | Laravel Fortify |
+| Panel de administración | AdminLTE 4 (`colorlibhq/adminlte-laravel`) |
+| Estilos / UI | Bootstrap 5.3, Bootstrap Icons, Tailwind CSS 4, Sass |
+| Librerías JS | Chart.js, FullCalendar, jsVectorMap, SortableJS, OverlayScrollbars |
+| Empaquetado de assets | Vite 8 + `laravel-vite-plugin` |
+| Base de datos | MySQL (también es compatible con SQLite) |
+| Pruebas | PHPUnit 12 |
+| Estilo de código | Laravel Pint |
 
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+## Requisitos
+
+- PHP **8.3** o superior, con las extensiones `pdo_mysql`, `mbstring`, `openssl` y `fileinfo`
+- Composer 2
+- Node.js 20+ y npm
+- MySQL 8 / MariaDB 10.6+ (o SQLite)
+
+## Instalación
 
 ```bash
-composer require laravel/boost --dev
+# 1. Clonar el repositorio
+git clone https://github.com/igCarlos/sistema-academico.git
+cd sistema-academico
 
-php artisan boost:install
+# 2. Instalar dependencias de PHP
+composer install
+
+# 3. Crear el archivo de entorno y generar la clave de la aplicación
+cp .env.example .env
+php artisan key:generate
+
+# 4. Instalar dependencias de frontend y compilar los assets
+npm install
+npm run build
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+> También puedes ejecutar `composer setup`, que realiza la instalación, crea el `.env`, genera la clave, ejecuta las migraciones y compila los assets en un solo paso.
 
-## Contributing
+## Configuración de la base de datos
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+Edita el archivo `.env` con los datos de tu servidor MySQL:
 
-## Code of Conduct
+```dotenv
+APP_NAME=MarketPro
+APP_URL=http://localhost:8000
+APP_LOCALE=es
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+DB_CONNECTION=mysql
+DB_HOST=127.0.0.1
+DB_PORT=3306
+DB_DATABASE=sistema_academico
+DB_USERNAME=root
+DB_PASSWORD=
+```
 
-## Security Vulnerabilities
+Crea la base de datos `sistema_academico` y ejecuta las migraciones:
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+```bash
+php artisan migrate
+```
 
-## License
+Opcionalmente, carga datos de prueba (crea un usuario de ejemplo):
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+```bash
+php artisan db:seed
+```
+
+## Ejecución en desarrollo
+
+```bash
+# Servidor de Laravel
+php artisan serve
+
+# En otra terminal: Vite con recarga en caliente
+npm run dev
+```
+
+O bien, todo junto con:
+
+```bash
+composer dev
+```
+
+Abre `http://localhost:8000`. La raíz redirige al inicio de sesión. Puedes crear una cuenta desde `/register`.
+
+## Módulos del sistema
+
+| Módulo | Estado | Descripción |
+|--------|--------|-------------|
+| Dashboard | ✅ Disponible | Resumen general y accesos rápidos |
+| Categorías | ✅ Disponible | CRUD de categorías de productos |
+| Marcas | ✅ Disponible | CRUD de marcas de productos |
+| Productos | 🚧 Próximamente | Catálogo de productos |
+| Inventario | 🚧 Próximamente | Control de existencias |
+| Clientes | 🚧 Próximamente | Registro de clientes |
+| Ventas | 🚧 Próximamente | Registro de ventas |
+| Reportes | 🚧 Próximamente | Reportes y estadísticas |
+
+## Rutas principales
+
+Todas las rutas, excepto las de autenticación, están protegidas con el middleware `auth`.
+
+| Método | URI | Nombre | Acción |
+|--------|-----|--------|--------|
+| GET | `/` | — | Redirige a `login` |
+| GET | `/login` · `/register` | `login` · `register` | Vistas de autenticación (Fortify) |
+| GET | `/dashboard` | `dashboard` | Panel principal |
+| GET | `/categorias` | `categorias.index` | Listado de categorías |
+| GET | `/categorias/create` | `categorias.create` | Formulario de alta |
+| POST | `/categorias` | `categorias.store` | Guardar categoría |
+| GET | `/categorias/{categoria}` | `categorias.show` | Detalle |
+| GET | `/categorias/{categoria}/edit` | `categorias.edit` | Formulario de edición |
+| PUT/PATCH | `/categorias/{categoria}` | `categorias.update` | Actualizar |
+| DELETE | `/categorias/{categoria}` | `categorias.destroy` | Eliminar |
+| — | `/marcas/...` | `marcas.*` | Mismo esquema de recursos que categorías |
+| GET | `/productos`, `/inventario`, `/clientes`, `/ventas`, `/reportes` | (mismo nombre) | Vista "Próximamente" |
+
+Para ver la lista completa:
+
+```bash
+php artisan route:list
+```
+
+## Modelo de datos
+
+### `categorias` y `marcas`
+
+Ambas tablas tienen la misma estructura:
+
+| Campo | Tipo | Reglas |
+|-------|------|--------|
+| `id` | bigint (PK) | Autoincremental |
+| `nombre` | varchar(100) | Obligatorio, máximo 100 caracteres |
+| `descripcion` | text | Opcional, máximo 1000 caracteres |
+| `activo` | boolean | Obligatorio, por defecto `true` |
+| `created_at` / `updated_at` | timestamp | Automáticos |
+
+### `users`
+
+Tabla estándar de Laravel, ampliada con columnas para autenticación en dos pasos y una tabla `passkeys` para WebAuthn. También se incluyen las tablas de sistema `cache`, `jobs` y `sessions`.
+
+## Estructura del proyecto
+
+```
+sistema-academico/
+├── app/
+│   ├── Actions/Fortify/          # Registro, actualización de perfil y contraseñas
+│   ├── Http/Controllers/
+│   │   ├── CategoriaController.php
+│   │   └── MarcaController.php
+│   ├── Models/
+│   │   ├── Categoria.php
+│   │   ├── Marca.php
+│   │   └── User.php
+│   └── Providers/
+│       └── FortifyServiceProvider.php   # Vistas de login/registro y limitadores
+├── config/
+│   ├── adminlte.php              # Menú, logo y apariencia del panel
+│   └── fortify.php               # Funcionalidades de autenticación
+├── database/
+│   ├── migrations/               # Usuarios, 2FA, passkeys, categorías, marcas
+│   └── seeders/
+├── resources/
+│   ├── css/adminlte.css
+│   ├── js/adminlte.js
+│   └── views/
+│       ├── auth/                 # login, register
+│       ├── categorias/           # index, create, edit, show
+│       ├── marcas/               # index, create, edit, show
+│       ├── modulos/proximamente.blade.php
+│       └── dashboard.blade.php
+├── routes/web.php
+└── tests/                        # Pruebas Feature y Unit
+```
+
+## Autenticación y seguridad
+
+La autenticación se gestiona con **Laravel Fortify** (`config/fortify.php`):
+
+- Registro de usuarios y recuperación de contraseña.
+- Actualización del perfil y de la contraseña.
+- Autenticación en dos pasos (2FA) con confirmación.
+- Passkeys (WebAuthn) para iniciar sesión sin contraseña.
+- **Límites de intentos**: 5 intentos de inicio de sesión por minuto (por correo + IP), 5 para 2FA y 10 para passkeys.
+- Tras iniciar sesión, el usuario es redirigido a `/dashboard`.
+- Protección CSRF en todos los formularios y contraseñas cifradas con hashing.
+
+## Pruebas y calidad de código
+
+```bash
+# Ejecutar las pruebas
+composer test
+# o
+php artisan test
+
+# Formatear el código con Laravel Pint
+./vendor/bin/pint
+```
+
+## Hoja de ruta
+
+- [x] Autenticación con Fortify
+- [x] Panel de administración con AdminLTE
+- [x] CRUD de Categorías
+- [x] CRUD de Marcas
+- [ ] Módulo de Productos (relacionado con categorías y marcas)
+- [ ] Control de Inventario
+- [ ] Gestión de Clientes
+- [ ] Registro de Ventas
+- [ ] Reportes y gráficos (Chart.js)
+- [ ] Roles y permisos de usuario
+- [ ] Pruebas automatizadas de los módulos
+
+## Licencia
+
+Este proyecto se distribuye bajo la licencia [MIT](https://opensource.org/licenses/MIT).
