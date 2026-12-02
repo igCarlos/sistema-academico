@@ -244,8 +244,8 @@ return [
         ['text' => 'Dashboard', 'route' => 'dashboard', 'icon' => 'bi bi-speedometer'],
 
         ['header' => 'GESTIÓN COMERCIAL'],
-        ['text' => 'Categorías', 'route' => 'categorias', 'icon' => 'bi bi-tags'],
-        ['text' => 'Marcas', 'route' => 'marcas', 'icon' => 'bi bi-award'],
+        ['text' => 'Categorías', 'route' => 'categorias.index', 'icon' => 'bi bi-tags'],
+        ['text' => 'Marcas', 'route' => 'marcas.index', 'icon' => 'bi bi-award'],
         ['text' => 'Productos', 'route' => 'productos', 'icon' => 'bi bi-box-seam'],
         ['text' => 'Inventario', 'route' => 'inventario', 'icon' => 'bi bi-boxes'],
 

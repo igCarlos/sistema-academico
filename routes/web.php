@@ -1,5 +1,7 @@
 <?php
 
+use App\Http\Controllers\CategoriaController;
+use App\Http\Controllers\MarcaController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
@@ -13,8 +15,6 @@ Route::middleware(['auth'])->group(function () {
 
   // Módulos en construcción (muestran "Próximamente")
   $modulos = [
-    'categorias' => ['titulo' => 'Categorías', 'icono' => 'bi bi-tags'],
-    'marcas'     => ['titulo' => 'Marcas', 'icono' => 'bi bi-award'],
     'productos'  => ['titulo' => 'Productos', 'icono' => 'bi bi-box-seam'],
     'inventario' => ['titulo' => 'Inventario', 'icono' => 'bi bi-boxes'],
     'clientes'   => ['titulo' => 'Clientes', 'icono' => 'bi bi-people'],
@@ -26,4 +26,8 @@ Route::middleware(['auth'])->group(function () {
     Route::view("/{$slug}", 'modulos.proximamente', $modulo)
       ->name($slug);
   }
+
+  Route::resource('categorias', CategoriaController::class);
+
+  Route::resource('marcas', MarcaController::class);
 });
