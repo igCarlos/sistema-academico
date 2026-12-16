@@ -27,7 +27,16 @@ class CategoriaController extends Controller
             'activo' => 'required|boolean',
         ]);
 
-        Categoria::create($datos);
+        $categoria = Categoria::create($datos);
+
+        // Creación rápida desde el formulario de productos (petición AJAX)
+        if ($request->expectsJson()) {
+            return response()->json([
+                'id' => $categoria->id,
+                'nombre' => $categoria->nombre,
+                'mensaje' => 'Categoría registrada correctamente.',
+            ], 201);
+        }
 
         return redirect()->route('categorias.index')
             ->with('success', 'Categoría registrada correctamente.');

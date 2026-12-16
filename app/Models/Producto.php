@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Producto extends Model
 {
@@ -37,5 +38,11 @@ class Producto extends Model
     public function marca(): BelongsTo
     {
         return $this->belongsTo(Marca::class);
+    }
+
+    // Relacion de uno a muchos con los movimientos de inventario
+    public function movimientos(): HasMany
+    {
+        return $this->hasMany(MovimientoInventario::class);
     }
 }

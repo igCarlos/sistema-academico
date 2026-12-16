@@ -27,7 +27,16 @@ class MarcaController extends Controller
             'activo' => 'required|boolean',
         ]);
 
-        Marca::create($datos);
+        $marca = Marca::create($datos);
+
+        // Creación rápida desde el formulario de productos (petición AJAX)
+        if ($request->expectsJson()) {
+            return response()->json([
+                'id' => $marca->id,
+                'nombre' => $marca->nombre,
+                'mensaje' => 'Marca registrada correctamente.',
+            ], 201);
+        }
 
         return redirect()->route('marcas.index')
             ->with('success', 'Marca registrada correctamente.');

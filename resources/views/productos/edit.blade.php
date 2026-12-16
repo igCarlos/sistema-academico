@@ -111,20 +111,30 @@
                     <div class="form-group col-md-6">
                         <label for="categoria_id">Categoría</label>
 
-                        <select name="categoria_id"
-                                id="categoria_id"
-                                class="form-control"
-                                required>
+                        <div class="input-group">
+                            <select name="categoria_id"
+                                    id="categoria_id"
+                                    class="form-control"
+                                    required>
 
-                            <option value="">Seleccione una categoría</option>
+                                <option value="">Seleccione una categoría</option>
 
-                            @foreach($categorias as $categoria)
-                                <option value="{{ $categoria->id }}"
-                                    {{ old('categoria_id', $producto->categoria_id) == $categoria->id ? 'selected' : '' }}>
-                                    {{ $categoria->nombre }}
-                                </option>
-                            @endforeach
-                        </select>
+                                @foreach($categorias as $categoria)
+                                    <option value="{{ $categoria->id }}"
+                                        {{ old('categoria_id', $producto->categoria_id) == $categoria->id ? 'selected' : '' }}>
+                                        {{ $categoria->nombre }}
+                                    </option>
+                                @endforeach
+                            </select>
+
+                            <button type="button"
+                                    class="btn btn-outline-primary"
+                                    data-bs-toggle="modal"
+                                    data-bs-target="#modalCategoria"
+                                    title="Nueva categoría">
+                                <i class="bi bi-plus-lg"></i>
+                            </button>
+                        </div>
 
                         @error('categoria_id')
                             <small class="text-danger">
@@ -136,20 +146,30 @@
                     <div class="form-group col-md-6">
                         <label for="marca_id">Marca</label>
 
-                        <select name="marca_id"
-                                id="marca_id"
-                                class="form-control"
-                                required>
+                        <div class="input-group">
+                            <select name="marca_id"
+                                    id="marca_id"
+                                    class="form-control"
+                                    required>
 
-                            <option value="">Seleccione una marca</option>
+                                <option value="">Seleccione una marca</option>
 
-                            @foreach($marcas as $marca)
-                                <option value="{{ $marca->id }}"
-                                    {{ old('marca_id', $producto->marca_id) == $marca->id ? 'selected' : '' }}>
-                                    {{ $marca->nombre }}
-                                </option>
-                            @endforeach
-                        </select>
+                                @foreach($marcas as $marca)
+                                    <option value="{{ $marca->id }}"
+                                        {{ old('marca_id', $producto->marca_id) == $marca->id ? 'selected' : '' }}>
+                                        {{ $marca->nombre }}
+                                    </option>
+                                @endforeach
+                            </select>
+
+                            <button type="button"
+                                    class="btn btn-outline-primary"
+                                    data-bs-toggle="modal"
+                                    data-bs-target="#modalMarca"
+                                    title="Nueva marca">
+                                <i class="bi bi-plus-lg"></i>
+                            </button>
+                        </div>
 
                         @error('marca_id')
                             <small class="text-danger">
@@ -192,5 +212,7 @@
 
         </div>
     </div>
+
+    @include('productos.partials.modales-rapidos')
 
 @stop

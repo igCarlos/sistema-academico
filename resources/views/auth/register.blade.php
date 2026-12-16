@@ -14,8 +14,9 @@
       <h3 class="text-center mb-3">Crear cuenta</h3>
 
       @if ($errors->any())
-        <div class="alert alert-danger">
+        <div class="alert alert-danger alert-dismissible fade show" role="alert" data-auto-cerrar>
           {{ $errors->first() }}
+          <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
         </div>
       @endif
 
@@ -54,5 +55,6 @@
   </div>
 </div>
 
+<script src="{{ asset('js/alertas.js') }}"></script>
 </body>
 </html>

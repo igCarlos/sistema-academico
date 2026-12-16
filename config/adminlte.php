@@ -247,7 +247,7 @@ return [
         ['text' => 'Categorías', 'route' => 'categorias.index', 'icon' => 'bi bi-tags'],
         ['text' => 'Marcas', 'route' => 'marcas.index', 'icon' => 'bi bi-award'],
         ['text' => 'Productos', 'route' => 'productos.index', 'icon' => 'bi bi-box-seam'],
-        ['text' => 'Inventario', 'route' => 'inventario', 'icon' => 'bi bi-boxes'],
+        ['text' => 'Inventario', 'route' => 'inventario.index', 'icon' => 'bi bi-boxes'],
 
         ['header' => 'OPERACIONES'],
         ['text' => 'Clientes', 'route' => 'clientes.index', 'icon' => 'bi bi-people'],
@@ -287,6 +287,11 @@ return [
     */
 
     'plugins' => [
+        // Script propio: cierre automático de los mensajes flash
+        'alertas' => [
+            'enabled' => true,
+            'js' => 'js/alertas.js',
+        ],
         'flatpickr' => [
             'enabled' => false,
             'css' => 'vendor/flatpickr/flatpickr.min.css',
