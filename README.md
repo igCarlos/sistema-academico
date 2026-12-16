@@ -77,7 +77,9 @@ cd sistema-academico
 composer install
 
 # 3. Crear el archivo de entorno y generar la clave de la aplicación
+# opción 1
 cp .env.example .env
+# opción 1
 copy .env.example .env
 php artisan key:generate
 
