@@ -36,10 +36,11 @@
 - 📊 **Panel principal (dashboard)** con bienvenida al usuario conectado y accesos rápidos a los módulos.
 - 🗂️ **Gestión de Categorías**: CRUD completo (listar, crear, ver, editar y eliminar).
 - 🏷️ **Gestión de Marcas**: CRUD completo (listar, crear, ver, editar y eliminar).
-- 📦 **Gestión de Productos**: CRUD completo con código único, precio, stock y relación con categorías y marcas.
+- 📦 **Gestión de Productos**: CRUD completo con código único, precio, stock y relación con categorías y marcas. Permite **crear categorías y marcas al vuelo** desde el propio formulario (botón **+**), sin salir de la página.
+- 📋 **Control de Inventario**: entradas, salidas y ajustes de stock con historial (kardex) por producto, resumen del valor del inventario y alertas de stock bajo.
 - 👥 **Gestión de Clientes**: CRUD completo con cédula / DNI y correo únicos, teléfono y dirección.
-- ✅ **Validación de formularios** en el servidor y mensajes de confirmación (flash messages).
-- 🚧 **Módulos en construcción** (Inventario, Ventas y Reportes) con una vista "Próximamente".
+- ✅ **Validación de formularios** en el servidor y mensajes de confirmación (flash messages) que se cierran solos a los 4 segundos o con la ✕.
+- 🚧 **Módulos en construcción** (Ventas y Reportes) con una vista "Próximamente".
 - 🎨 **Interfaz administrativa** basada en AdminLTE 4, Bootstrap 5 y Bootstrap Icons.
 - 🛡️ **Rutas protegidas**: todos los módulos requieren una sesión iniciada.
 
@@ -142,9 +143,27 @@ Abre `http://localhost:8000`. La raíz redirige al inicio de sesión. Puedes cre
 | Marcas | ✅ Disponible | CRUD de marcas de productos |
 | Productos | ✅ Disponible | Catálogo de productos con categoría, marca, precio y stock |
 | Clientes | ✅ Disponible | Registro de clientes identificados por cédula / DNI |
-| Inventario | 🚧 Próximamente | Control de existencias |
+| Inventario | ✅ Disponible | Entradas, salidas, ajustes de stock y kardex por producto |
 | Ventas | 🚧 Próximamente | Registro de ventas |
 | Reportes | 🚧 Próximamente | Reportes y estadísticas |
+
+### Inventario
+
+El stock de cada producto se modifica mediante **movimientos de inventario**:
+
+| Tipo | Efecto sobre el stock | Ejemplos |
+|------|-----------------------|----------|
+| **Entrada** | Suma la cantidad indicada | Compras a proveedor, devoluciones |
+| **Salida** | Resta la cantidad indicada (no permite stock negativo) | Mermas, productos dañados, consumo interno |
+| **Ajuste** | Reemplaza el stock por el conteo físico | Inventario físico, corrección de diferencias |
+
+- La pantalla principal muestra el **resumen** (productos, unidades, valor del inventario = stock × precio, productos con stock bajo) y la tabla de existencias con búsqueda y filtros (*stock bajo* / *agotados*).
+- Se considera **stock bajo** un stock de 5 unidades o menos (constante `InventarioController::STOCK_MINIMO`).
+- Cada producto tiene su **kardex**: el historial de movimientos con fecha, tipo, cantidad, stock anterior, stock nuevo, motivo y usuario que lo registró.
+- Los movimientos **no se editan ni eliminan**, para conservar un historial confiable. Los errores se corrigen con un nuevo ajuste.
+- Cada movimiento se guarda dentro de una transacción con bloqueo del producto, para evitar inconsistencias si dos usuarios registran movimientos al mismo tiempo.
+
+> Nota: el formulario de edición de productos todavía permite cambiar el stock directamente. Ese cambio no queda en el kardex, así que se recomienda usar el módulo de Inventario.
 
 ## Rutas principales
 
@@ -165,7 +184,13 @@ Todas las rutas, excepto las de autenticación, están protegidas con el middlew
 | — | `/marcas/...` | `marcas.*` | Mismo esquema de recursos que categorías |
 | — | `/productos/...` | `productos.*` | Mismo esquema de recursos que categorías |
 | — | `/clientes/...` | `clientes.*` | Mismo esquema de recursos que categorías |
-| GET | `/inventario`, `/ventas`, `/reportes` | (mismo nombre) | Vista "Próximamente" |
+| GET | `/inventario` | `inventario.index` | Resumen y existencias (filtros `buscar` y `estado`) |
+| GET | `/inventario/create` | `inventario.create` | Formulario de movimiento (`?producto={id}` lo preselecciona) |
+| POST | `/inventario` | `inventario.store` | Registrar movimiento y actualizar el stock |
+| GET | `/inventario/{producto}` | `inventario.show` | Kardex del producto |
+| GET | `/ventas`, `/reportes` | (mismo nombre) | Vista "Próximamente" |
+
+`POST /categorias` y `POST /marcas` responden en JSON (`201` con `id`, `nombre` y `mensaje`) cuando la petición es AJAX (`Accept: application/json`). Esto lo usa la creación rápida desde el formulario de productos.
 
 Para ver la lista completa:
 
@@ -202,7 +227,7 @@ Ambas tablas tienen la misma estructura:
 | `activo` | boolean | Obligatorio, por defecto `true` |
 | `created_at` / `updated_at` | timestamp | Automáticos |
 
-Relaciones del modelo `Producto`: `categoria()` y `marca()` (`belongsTo`). En el formulario de alta solo se ofrecen categorías y marcas activas.
+Relaciones del modelo `Producto`: `categoria()` y `marca()` (`belongsTo`) y `movimientos()` (`hasMany`). En el formulario de alta solo se ofrecen categorías y marcas activas.
 
 ### `clientes`
 
@@ -220,10 +245,31 @@ Relaciones del modelo `Producto`: `categoria()` y `marca()` (`belongsTo`). En el
 
 La cédula / DNI se guarda como texto para conservar los ceros a la izquierda. El modelo `Cliente` expone el atributo `nombre_completo` (nombre + apellido).
 
+### `movimientos_inventario`
+
+| Campo | Tipo | Reglas |
+|-------|------|--------|
+| `id` | bigint (PK) | Autoincremental |
+| `producto_id` | bigint (FK → `productos.id`) | Obligatorio; no se puede eliminar un producto con movimientos |
+| `user_id` | bigint (FK → `users.id`) | Usuario que registró el movimiento (queda en `null` si se elimina el usuario) |
+| `tipo` | enum | `entrada`, `salida` o `ajuste` |
+| `cantidad` | int unsigned | Mínimo 1 (entrada / salida) o 0 (ajuste = stock contado) |
+| `stock_anterior` | int unsigned | Stock antes del movimiento |
+| `stock_nuevo` | int unsigned | Stock después del movimiento |
+| `motivo` | varchar(255) | Opcional |
+| `created_at` / `updated_at` | timestamp | Automáticos |
+
+El modelo `MovimientoInventario` expone `diferencia` (stock nuevo − stock anterior) y `color` (clase de Bootstrap según el tipo).
+
 ### Diagrama de relaciones
 
 ```
 categorias 1 ──── N productos N ──── 1 marcas
+                      │
+                      1
+                      │
+                      N
+            movimientos_inventario N ──── 1 users
 
 clientes   (independiente, se relacionará con ventas)
 ```
@@ -241,21 +287,24 @@ sistema-academico/
 │   ├── Http/Controllers/
 │   │   ├── CategoriaController.php
 │   │   ├── ClienteController.php
+│   │   ├── InventarioController.php
 │   │   ├── MarcaController.php
 │   │   └── ProductoController.php
 │   ├── Models/
 │   │   ├── Categoria.php
 │   │   ├── Cliente.php
 │   │   ├── Marca.php
+│   │   ├── MovimientoInventario.php
 │   │   ├── Producto.php
 │   │   └── User.php
 │   └── Providers/
+│       ├── AppServiceProvider.php       # Paginación con estilos de Bootstrap 5
 │       └── FortifyServiceProvider.php   # Vistas de login/registro y limitadores
 ├── config/
-│   ├── adminlte.php              # Menú, logo y apariencia del panel
+│   ├── adminlte.php              # Menú, logo, apariencia y scripts del panel
 │   └── fortify.php               # Funcionalidades de autenticación
 ├── database/
-│   ├── migrations/               # Usuarios, 2FA, passkeys, categorías, marcas, productos, clientes
+│   ├── migrations/               # Usuarios, 2FA, passkeys, categorías, marcas, productos, clientes, inventario
 │   └── seeders/
 ├── resources/
 │   ├── css/adminlte.css
@@ -264,10 +313,14 @@ sistema-academico/
 │       ├── auth/                 # login, register
 │       ├── categorias/           # index, create, edit, show
 │       ├── clientes/             # index, create, edit, show
+│       ├── inventario/           # index (resumen), create (movimiento), show (kardex)
 │       ├── marcas/               # index, create, edit, show
+│       ├── partials/alertas.blade.php   # Mensajes flash reutilizables
 │       ├── productos/            # index, create, edit, show
+│       │   └── partials/modales-rapidos.blade.php   # Crear categoría/marca al vuelo
 │       ├── modulos/proximamente.blade.php
 │       └── dashboard.blade.php
+├── public/js/alertas.js          # Cierre automático de los mensajes flash
 ├── routes/web.php
 └── tests/                        # Pruebas Feature y Unit
 ```
@@ -292,9 +345,19 @@ composer test
 # o
 php artisan test
 
+# Solo un módulo
+php artisan test --filter=InventarioTest
+
 # Formatear el código con Laravel Pint
 ./vendor/bin/pint
 ```
+
+Las pruebas usan SQLite en memoria (`phpunit.xml`), así que no tocan la base de datos de desarrollo.
+
+| Archivo | Qué cubre |
+|---------|-----------|
+| `tests/Feature/InventarioTest.php` | Vistas del módulo, entradas, salidas sin stock negativo, ajustes y acceso solo con sesión |
+| `tests/Feature/CreacionRapidaTest.php` | Alta de categorías y marcas por AJAX (JSON y errores de validación) y modales en el formulario de productos |
 
 ## Hoja de ruta
 
@@ -304,11 +367,12 @@ php artisan test
 - [x] CRUD de Marcas
 - [x] Módulo de Productos (relacionado con categorías y marcas)
 - [x] Gestión de Clientes
-- [ ] Control de Inventario
+- [x] Control de Inventario (entradas, salidas, ajustes y kardex)
+- [x] Creación rápida de categorías y marcas desde productos
 - [ ] Registro de Ventas
 - [ ] Reportes y gráficos (Chart.js)
 - [ ] Roles y permisos de usuario
-- [ ] Pruebas automatizadas de los módulos
+- [ ] Pruebas automatizadas del resto de módulos (categorías, marcas, productos, clientes)
 
 ## Licencia
 
