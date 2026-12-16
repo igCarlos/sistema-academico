@@ -78,6 +78,7 @@ composer install
 
 # 3. Crear el archivo de entorno y generar la clave de la aplicación
 cp .env.example .env
+copy .env.example .env
 php artisan key:generate
 
 # 4. Instalar dependencias de frontend y compilar los assets
